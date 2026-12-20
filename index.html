@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How long to a billion? Growth calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font:17px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(70% 420px at 5% 0,#d07c51,transparent),radial-gradient(70% 480px at 100% 4%,#2b6ca8,transparent),#131117;background-repeat:no-repeat}
+main{max-width:620px;margin:auto;padding:44px 20px 60px}h1{font-size:clamp(34px,8vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:500;margin:0 0 28px}h1 span{color:#ffffffa8}
+.c{background:#16141aeb;border:1px solid #ffffff29;border-radius:22px;padding:22px;margin-bottom:16px}label{display:block;margin-bottom:16px}label:last-child{margin:0}small{color:#ffffffad;font-size:15px}
+.i{display:flex;align-items:center;border:1px solid #ffffff3d;border-radius:14px;margin-top:6px;padding:0 14px;background:#ffffff0f}.i:focus-within{border-color:#f0c7a6;outline:2px solid #f0c7a6}input{flex:1;min-width:0;border:0;outline:0;background:none;color:#fff;font-family:inherit;font-size:24px;font-weight:500;padding:12px 8px}
+.g{font-size:clamp(42px,12vw,64px);line-height:1.05;letter-spacing:-.04em;font-weight:500}.mint{color:#9fd3be}.gold{color:#f2c063}.red{color:#ff9a8e}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:9px 0;border-top:1px solid #ffffff1f;font-weight:400}th{color:#ffffffad;border:0}td:first-child,th:first-child{text-align:left}
+</style></head><body><main>
+<h1>How long would<br><span>a billion take you?</span></h1>
+<div class="c"><label>Last month's sales<div class="i">$<input id="a" inputmode="decimal" value="1000"></div></label><label>This month's sales<div class="i">$<input id="b" inputmode="decimal" value="1100"></div></label><label>Price, as a multiple of yearly sales<div class="i"><input id="m" inputmode="decimal" value="24">×</div><small>24 is the middle of 33 AI companies in the news. Most companies get far less, so try 5 too.</small></label></div>
+<div class="c" aria-live="polite"><div>You grew</div><div class="g" id="g"></div><div id="v"></div></div>
+<div class="c" aria-live="polite"><div>Time to $1 billion, if you kept that up every month</div><div class="g gold" id="t"></div><div id="n"></div></div>
+<div class="c" id="tb"><table><thead><tr><th>After</th><th>Sales a month</th><th>Company price</th></tr></thead><tbody id="r"></tbody></table></div>
+<small>This only shows the math. Growth almost always slows as you get bigger, and fewer than 1 in 100 startups backed by investors ever reach a billion. It's not a prediction or investment advice.</small>
+</main><script>
+const $=i=>document.getElementById(i),num=i=>parseFloat($(i).value.replace(/[^0-9.]/g,''));
+const money=x=>x>=1e12?'over $1T':x>=1e9?'$'+(x/1e9).toFixed(2)+'B':x>=1e6?'$'+(x/1e6).toFixed(1)+'M':'$'+Math.round(x).toLocaleString('en-US');
+function months(b,g,m){const need=1e9/m/12;return b>=need?0:g>0?Math.ceil(Math.log(need/b)/Math.log(1+g)-1e-9):Infinity}
+function span(n){const y=Math.floor(n/12),k=n%12,p=(a,w)=>a+' '+w+(a===1?'':'s');return y?p(y,'year')+(k?' '+p(k,'month'):''):p(k,'month')}
+function run(){const a=num('a'),b=num('b'),m=num('m'),ok=a>0&&b>=0&&m>0;$('tb').hidden=!ok||b<=0;if(!ok){$('g').textContent='–';$('t').textContent='–';$('v').textContent='Enter your sales for both months.';$('n').textContent='';return}
+const g=(b-a)/a,w=b>0?Math.pow(1+g,12/52)-1:-1;$('g').textContent=(g*100).toFixed(1).replace('.0','')+'%';$('g').className='g '+(g>0?'mint':'red');
+$('v').textContent=g<=0?'Your sales did not grow this month.':'That is about '+(w*100).toFixed(1)+'% a week. Paul Graham of Y Combinator calls 5 to 7% a week good for startups in their program.';
+const n=b>0?months(b,g,m):Infinity;$('t').textContent=n===0?'Already there':n===Infinity?'Not yet':n>1200?'100+ years':span(n);$('n').textContent=n===Infinity?'You need to grow to get there. Find what would make next month bigger than this one.':'';
+$('r').innerHTML=b>0?[0,1,2,3,4,5].map(y=>{const s=b*Math.pow(1+g,12*y);return'<tr><td>'+(y?y+' year'+(y>1?'s':''):'Today')+'</td><td>'+money(s)+'</td><td>'+money(s*12*m)+'</td></tr>'}).join(''):''}
+['a','b','m'].forEach(i=>$(i).addEventListener('input',run));run();
+</script></body></html>
